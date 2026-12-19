@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Astral Lenormand" />
+  <meta name="theme-color" content="#0b0d17" />
+  <title>Astral Lenormand</title>
+
+  <style>
+    /* ============================================================
+       RESET & COSMIC DESIGN TOKENS (100% SELF-CONTAINED, NO CDN)
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-950: #070910;
+      --bg-900: #0b0d17;
+      --bg-800: #13162b;
+      --bg-700: #1c203d;
+      --plum: #1b1433;
+      --gold-300: #f3dc8a;
+      --gold-400: #e2c25f;
+      --gold-500: #d4af37;
+      --gold-600: #aa8926;
+      --pos-bg: rgba(16, 185, 129, 0.14);
+      --pos-border: rgba(16, 185, 129, 0.38);
+      --pos-text: #6ee7b7;
+      --neu-bg: rgba(148, 163, 184, 0.14);
+      --neu-border: rgba(148, 163, 184, 0.32);
+      --neu-text: #cbd5e1;
+      --chal-bg: rgba(244, 63, 94, 0.15);
+      --chal-border: rgba(244, 63, 94, 0.38);
+      --chal-text: #fda4af;
+      --text-main: #e8e9f3;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --font-serif: "Cinzel", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #171a36 0%, #0b0d17 55%, #070910 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* Subtle Starfield Canvas */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Glass Panels */
+    .glass {
+      background: rgba(19, 22, 43, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      border-radius: 16px;
+    }
+
+    .glass-silver {
+      background: rgba(19, 22, 43, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(203, 213, 225, 0.16);
+      border-radius: 14px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      background: rgba(11, 13, 23, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      background: var(--bg-800);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      color: var(--gold-300);
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      letter-spacing: 0.03em;
+    }
+
+    .deck-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold-300);
+      flex-shrink: 0;
+    }
+
+    /* Main Content */
+    .app-main {
+      flex: 1;
+      padding: 16px 16px calc(86px + var(--safe-bottom));
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      padding-bottom: var(--safe-bottom);
+      background: rgba(7, 9, 16, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 62px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-dim);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      transition: color 0.2s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--gold-400);
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Typography & Helpers */
+    .font-serif { font-family: var(--font-serif); }
+    .text-gold { color: var(--gold-300); }
+    .text-muted { color: var(--text-muted); }
+    .text-center { text-align: center; }
+
+    .eyebrow {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--gold-400);
+      font-weight: 600;
+    }
+
+    .heading-xl {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      color: #fff;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .heading-lg {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--gold-300);
+      font-weight: 600;
+    }
+
+    .heading-md {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .stack-sm > * + * { margin-top: 8px; }
+    .stack-md > * + * { margin-top: 14px; }
+    .stack-lg > * + * { margin-top: 20px; }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .flex-1 { flex: 1; }
+
+    /* Buttons */
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold-600), var(--gold-500));
+      color: var(--bg-950);
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-gold:active { transform: scale(0.96); }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(212, 175, 55, 0.06);
+      color: var(--gold-300);
+      font-size: 12px;
+      font-weight: 500;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-outline:active { transform: scale(0.97); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 11px;
+      border-radius: 999px;
+    }
+
+    /* Polarity & Keyword Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 500;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold-300);
+      white-space: nowrap;
+    }
+
+    .badge.positive {
+      border-color: var(--pos-border);
+      background: var(--pos-bg);
+      color: var(--pos-text);
+    }
+
+    .badge.neutral {
+      border-color: var(--neu-border);
+      background: var(--neu-bg);
+      color: var(--neu-text);
+    }
+
+    .badge.challenging {
+      border-color: var(--chal-border);
+      background: var(--chal-bg);
+      color: var(--chal-text);
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--bg-800);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #cbd5e1;
+    }
+
+    /* Card Visuals */
+    .card-aspect {
+      aspect-ratio: 2 / 3.05;
+      width: 100%;
+    }
+
+    .card-back {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      display: block;
+    }
+
+    /* Image wrapper with automatic CSS fallback */
+    .card-img-wrap {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.62);
+      background: #101326;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.14);
+      overflow: hidden;
+      position: relative;
+      display: block;
+    }
+
+    .card-img-wrap.compact {
+      border-radius: 7px;
+    }
+
+    .card-img-wrap.heart-highlight {
+      border-color: var(--gold-300);
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.42);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    .card-face {
+      width: 100%;
+      height: 100%;
+      border-radius: 9px;
+      background: linear-gradient(160deg, #1c1f42 0%, #101326 52%, #1b1433 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 10px;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .card-face::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 6px;
+      border: 1px solid rgba(212, 175, 55, 0.26);
+      pointer-events: none;
+    }
+
+    .card-face.compact {
+      padding: 6px 5px;
+      border-radius: 6px;
+    }
+
+    .card-face.compact::before {
+      inset: 2px;
+      border-radius: 4px;
+    }
+
+    .card-top-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 11px;
+      color: var(--gold-300);
+      z-index: 1;
+    }
+
+    .card-face.compact .card-top-meta { font-size: 8px; }
+
+    .card-suit-inset {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .card-suit-inset.red { color: #fda4af; }
+    .card-suit-inset.dark { color: #e2e8f0; }
+
+    .card-face.compact .card-suit-inset { font-size: 8px; }
+
+    .card-emblem-wrap {
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      background: rgba(11, 13, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      line-height: 1;
+      z-index: 1;
+    }
+
+    .card-face.compact .card-emblem-wrap {
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+    }
+
+    .card-bottom-meta {
+      text-align: center;
+      width: 100%;
+      z-index: 1;
+    }
+
+    .card-name {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      color: var(--gold-300);
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .card-face.compact .card-name {
+      font-size: 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-polarity-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+
+    .dot-positive { background: #34d399; }
+    .dot-neutral { background: #94a3b8; }
+    .dot-challenging { background: #fb7185; }
+
+    /* Interactive Deck Grid (36 Cards) */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      padding-bottom: 16px;
+    }
+
+    @media (min-width: 520px) {
+      .deck-grid {
+        grid-template-columns: repeat(9, 1fr);
+      }
+    }
+
+    .deck-card-btn {
+      width: 100%;
+      aspect-ratio: 2 / 3.05;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s ease, opacity 0.2s ease;
+    }
+
+    .deck-card-btn:active { transform: scale(0.92); }
+
+    .deck-card-btn.picked {
+      opacity: 0.16;
+      pointer-events: none;
+      transform: scale(0.9);
+    }
+
+    @keyframes shuffleWiggle {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-5px) rotate(-2deg); }
+      50% { transform: translateX(5px) rotate(2deg); }
+      75% { transform: translateX(-3px) rotate(-1deg); }
+    }
+
+    .deck-grid.shuffling .deck-card-btn {
+      animation: shuffleWiggle 0.4s ease-in-out;
+    }
+
+    /* Spread Layout Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: 340px; margin: 0 auto; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .grid-9 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 340px; margin: 0 auto; }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .decision-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Grand Tableau 8x4 + 4 scrollable */
+    .tableau-scroll {
+      overflow-x: auto;
+      padding-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tableau-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 66px);
+      gap: 6px;
+      width: max-content;
+      margin: 0 auto;
+    }
+
+    .tableau-bottom-row {
+      display: grid;
+      grid-template-columns: repeat(4, 66px);
+      gap: 6px;
+      width: max-content;
+      margin: 8px auto 0;
+    }
+
+    /* Spreads List Card */
+    .spread-item {
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    .spread-item:active { transform: scale(0.985); }
+
+    .chevron-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--bg-800);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-400);
+      flex-shrink: 0;
+    }
+
+    /* Inputs & Filter Chips */
+    .input-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(11, 13, 23, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .input-box:focus { border-color: rgba(212, 175, 55, 0.6); }
+    .input-box::placeholder { color: var(--text-dim); }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(19, 22, 43, 0.78);
+      color: #cbd5e1;
+    }
+
+    .filter-chip.active {
+      background: var(--gold-500);
+      border-color: var(--gold-400);
+      color: var(--bg-950);
+    }
+
+    /* Progress Dots */
+    .progress-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .progress-dot {
+      height: 5px;
+      width: 6px;
+      border-radius: 999px;
+      background: #475569;
+    }
+
+    .progress-dot.done { width: 14px; background: var(--gold-400); }
+    .progress-dot.current { width: 14px; background: rgba(226, 194, 95, 0.5); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 560px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px 18px calc(24px + var(--safe-bottom));
+      border-radius: 20px 20px 0 0;
+    }
+
+    @media (min-width: 560px) {
+      .modal-sheet { border-radius: 20px; padding-bottom: 20px; }
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: calc(74px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gold-300);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #toast.show { opacity: 1; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+
+    .note-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--gold-400);
+      flex-shrink: 0;
+    }
+
+    .lib-thumb-wrap {
+      width: 40px;
+      height: 58px;
+      border-radius: 6px;
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      background: var(--bg-800);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lib-thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .combo-box {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    .error-box {
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.12);
+      color: #fecdd3;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Subtle Starfield Background -->
+  <canvas id="starfield"></canvas>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e2c25f" stroke-width="1.6">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Astral Lenormand</div>
+          <div id="header-subtitle" class="brand-subtitle">Daily Combo</div>
+        </div>
+      </div>
+
+      <span class="deck-badge">✦ 36-Card Deck</span>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main id="app-content" class="app-main"></main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-btn active" data-action="nav" data-tab="daily">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span>Daily</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-action="nav" data-tab="spreads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Spreads</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-action="nav" data-tab="library">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>Library</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-action="nav" data-tab="journal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span>Journal</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Card Detail Modal -->
+  <div id="card-modal" class="modal-backdrop" data-action="close-modal-backdrop" data-modal="card-modal">
+    <div class="glass modal-sheet fade-in" id="card-modal-body"></div>
+  </div>
+
+  <!-- Save Reading Modal -->
+  <div id="save-modal" class="modal-backdrop" data-action="close-modal-backdrop" data-modal="save-modal">
+    <div class="glass modal-sheet fade-in stack-md">
+      <div class="row-between">
+        <h3 class="heading-lg">Save Reading</h3>
+        <button type="button" class="btn-ghost" data-action="close-save-modal" aria-label="Close">✕</button>
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;color:#cbd5e1;margin-bottom:6px;">Question / Context</label>
+        <input id="save-question" type="text" class="input-box" placeholder="e.g., Daily Combo focus" />
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;color:#cbd5e1;margin-bottom:6px;">Personal Notes</label>
+        <textarea id="save-notes" rows="4" class="input-box" style="resize:none;" placeholder="Record card combinations, timing, or reflections..."></textarea>
+      </div>
+      <div class="row-between" style="gap:10px;">
+        <button type="button" class="btn-outline flex-1" data-action="close-save-modal">Cancel</button>
+        <button type="button" class="btn-gold flex-1" style="border-radius:12px;" data-action="confirm-save-reading">Save Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="glass"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         1. COMPLETE 36-CARD CLASSIC LENORMAND DATASET + LOCAL IMAGE PATHS
+         ============================================================ */
+      var LENORMAND_CARDS = [
+        { number: 1, name: "Rider", img: "cards/01-Rider.png", suit: "9♥", redSuit: true, polarity: "Neutral", symbol: "🐎", keywords: ["News", "Movement", "Arrival", "Speed", "Visitor"], meaning: "Swift news, messages, or a visitor arriving soon. Brings forward motion, energy, and new developments to whatever card sits beside it.", timing: "Very fast — within days or a week." },
+        { number: 2, name: "Clover", img: "cards/02-Clover.png", suit: "6♦", redSuit: true, polarity: "Positive", symbol: "🍀", keywords: ["Luck", "Opportunity", "Lightness", "Short-lived", "Joy"], meaning: "A stroke of good fortune, a small blessing, or a brief window of opportunity. Lightens challenging cards nearby.", timing: "Very soon — 2 days to 2 weeks." },
+        { number: 3, name: "Ship", img: "cards/03-Ship.png", suit: "10♠", redSuit: false, polarity: "Neutral", symbol: "⛵", keywords: ["Travel", "Distance", "Trade", "Transition", "Longing"], meaning: "Journeys, relocation, international connections, or moving steadily away from the past toward new horizons.", timing: "Slow and steady — 3 months to a year." },
+        { number: 4, name: "House", img: "cards/04-House.png", suit: "K♥", redSuit: true, polarity: "Positive", symbol: "🏠", keywords: ["Home", "Family", "Security", "Foundation", "Privacy"], meaning: "Your domestic life, living space, family, and sense of stability. Represents comfort, tradition, and private matters.", timing: "4 weeks, April, or long-term." },
+        { number: 5, name: "Tree", img: "cards/05-Tree.png", suit: "7♥", redSuit: true, polarity: "Neutral", symbol: "🌳", keywords: ["Health", "Growth", "Roots", "Patience", "Ancestry"], meaning: "Physical vitality, steady long-term growth, spiritual roots, and matters that unfold slowly over time.", timing: "Slow — 5 months to a year or more." },
+        { number: 6, name: "Clouds", img: "cards/06-Clouds.png", suit: "K♣", redSuit: false, polarity: "Challenging", symbol: "☁️", keywords: ["Confusion", "Doubt", "Uncertainty", "Moodiness", "Delay"], meaning: "Temporary fog, misunderstandings, or emotional turbulence. Clarity returns once the clouds pass.", timing: "Temporary — 6 days to 6 weeks." },
+        { number: 7, name: "Snake", img: "cards/07-Snake.png", suit: "Q♣", redSuit: false, polarity: "Challenging", symbol: "🐍", keywords: ["Complication", "Deception", "Detour", "Rivalry", "Desire"], meaning: "Twists, hidden agendas, jealousy, or a winding path. Encourages sharp discernment and caution.", timing: "Delayed — around 7 weeks or months." },
+        { number: 8, name: "Coffin", img: "cards/08-Coffin.png", suit: "9♦", redSuit: true, polarity: "Challenging", symbol: "⚰️", keywords: ["Ending", "Closure", "Transformation", "Rest", "Pause"], meaning: "A definitive ending, transition, or period of stillness. Clears away what is finished so something new can begin.", timing: "8 days, weeks, or a complete pause." },
+        { number: 9, name: "Bouquet", img: "cards/09-Bouquet.png", suit: "Q♠", redSuit: false, polarity: "Positive", symbol: "💐", keywords: ["Gift", "Beauty", "Appreciation", "Charm", "Happiness"], meaning: "Pleasant surprises, invitations, gratitude, beauty, and social harmony. Softens surrounding cards gracefully.", timing: "Spring, September, or about 9 days." },
+        { number: 10, name: "Scythe", img: "cards/10-Scythe.png", suit: "J♦", redSuit: true, polarity: "Challenging", symbol: "⚔️", keywords: ["Sudden Cut", "Decision", "Harvest", "Warning", "Swift"], meaning: "A sharp, sudden change, decisive action, or cutting something loose. Can also signify reaping what you have sown.", timing: "Sudden and immediate — right away." },
+        { number: 11, name: "Whip", img: "cards/11-Whip.png", suit: "J♣", redSuit: false, polarity: "Challenging", symbol: "⚡", keywords: ["Conflict", "Repetition", "Debate", "Tension", "Discipline"], meaning: "Repeated friction, arguments, physical exertion, or inner restlessness. Highlights patterns that keep repeating.", timing: "Ongoing or recurring cycles." },
+        { number: 12, name: "Birds", img: "cards/12-Birds.png", suit: "7♦", redSuit: true, polarity: "Neutral", symbol: "🕊️", keywords: ["Chatter", "Calls", "Anxiety", "Meetings", "Pair"], meaning: "Lively conversation, phone calls, social media, gossip, or nervous excitement. Often represents a couple or pair.", timing: "Fast — within a couple of days." },
+        { number: 13, name: "Child", img: "cards/13-Child.png", suit: "J♠", redSuit: false, polarity: "Positive", symbol: "🌱", keywords: ["New Start", "Innocence", "Small", "Playfulness", "Fresh"], meaning: "A brand-new beginning, something small or young, curiosity, and fresh enthusiasm without heavy baggage.", timing: "Soon — new beginnings within 2 weeks." },
+        { number: 14, name: "Fox", img: "cards/14-Fox.png", suit: "9♣", redSuit: false, polarity: "Challenging", symbol: "🦊", keywords: ["Work", "Cunning", "Self-Interest", "Strategy", "Caution"], meaning: "Cleverness, street smarts, employment, or someone acting in their own self-interest. Look closely at details.", timing: "Wait and observe — December or 14 days." },
+        { number: 15, name: "Bear", img: "cards/15-Bear.png", suit: "10♣", redSuit: false, polarity: "Positive", symbol: "🐻", keywords: ["Strength", "Power", "Finances", "Protection", "Authority"], meaning: "Personal power, financial assets, a protective figure, or a boss/parental influence. Solid and influential.", timing: "Strong, slow, or 10–15 months." },
+        { number: 16, name: "Stars", img: "cards/16-Stars.png", suit: "6♥", redSuit: true, polarity: "Positive", symbol: "✨", keywords: ["Hope", "Clarity", "Guidance", "Inspiration", "Success"], meaning: "Optimism, vision, inspiration, and clear direction. Points toward progress, astrology, or digital reach.", timing: "Nighttime, 16 days, or 6 weeks." },
+        { number: 17, name: "Stork", img: "cards/17-Stork.png", suit: "Q♥", redSuit: true, polarity: "Positive", symbol: "🦢", keywords: ["Change", "Upgrade", "Migration", "Delivery", "Progress"], meaning: "Positive change, improvement, relocation, or a new phase unfolding naturally and gracefully.", timing: "Seasonal shift — within 3 months." },
+        { number: 18, name: "Dog", img: "cards/18-Dog.png", suit: "10♥", redSuit: true, polarity: "Positive", symbol: "🐕", keywords: ["Loyalty", "Friendship", "Trust", "Support", "Companion"], meaning: "A faithful friend, trusted ally, loyalty, or helpful support you can genuinely rely upon.", timing: "Long-lasting, steady, or July." },
+        { number: 19, name: "Tower", img: "cards/19-Tower.png", suit: "6♠", redSuit: false, polarity: "Neutral", symbol: "🏰", keywords: ["Authority", "Institution", "Solitude", "Boundaries", "Ambition"], meaning: "Official organizations, government, corporate structures, or stepping back to protect your independence and perspective.", timing: "Long-term — 1 year or more." },
+        { number: 20, name: "Garden", img: "cards/20-Garden.png", suit: "8♠", redSuit: false, polarity: "Positive", symbol: "🌿", keywords: ["Community", "Events", "Public", "Networking", "Gathering"], meaning: "Public life, social gatherings, audiences, online communities, and putting yourself or your work out there.", timing: "Soon — during a social event." },
+        { number: 21, name: "Mountain", img: "cards/21-Mountain.png", suit: "8♣", redSuit: false, polarity: "Challenging", symbol: "⛰️", keywords: ["Obstacle", "Delay", "Challenge", "Stubbornness", "Distance"], meaning: "A significant hurdle, block, or delay requiring patience, endurance, or a strategic way around it.", timing: "Slowed down — significant delay." },
+        { number: 22, name: "Crossroads", img: "cards/22-Crossroads.png", suit: "Q♦", redSuit: true, polarity: "Neutral", symbol: "🔀", keywords: ["Choice", "Decision", "Options", "Divergence", "Freedom"], meaning: "A fork in the road offering two or more options. Encourages weighing alternatives and choosing deliberately.", timing: "2 days, 2 weeks, or at a decision point." },
+        { number: 23, name: "Mice", img: "cards/23-Mice.png", suit: "7♣", redSuit: false, polarity: "Challenging", symbol: "🐭", keywords: ["Loss", "Stress", "Erosion", "Worry", "Diminishing"], meaning: "Gradual wear and tear, nagging stress, small losses, or something slowly draining your time and energy.", timing: "Gradual — happens little by little." },
+        { number: 24, name: "Heart", img: "cards/24-Heart.png", suit: "J♥", redSuit: true, polarity: "Positive", symbol: "❤️", keywords: ["Love", "Passion", "Affection", "Joy", "Devotion"], meaning: "Warmth, romance, deep care, and heartfelt enthusiasm. Shows what truly matters to you emotionally.", timing: "Immediate feeling, or February." },
+        { number: 25, name: "Ring", img: "cards/25-Ring.png", suit: "A♣", redSuit: false, polarity: "Positive", symbol: "💍", keywords: ["Commitment", "Contract", "Cycle", "Partnership", "Promise"], meaning: "Binding agreements, contracts, marriage, loyal partnerships, or recurring commitments and cycles.", timing: "Ongoing or repeating cycle." },
+        { number: 26, name: "Book", img: "cards/26-Book.png", suit: "10♦", redSuit: true, polarity: "Neutral", symbol: "📖", keywords: ["Secret", "Knowledge", "Study", "Hidden", "Education"], meaning: "Hidden information, research, learning, or something not yet ready to be revealed. Curiosity is rewarded.", timing: "March, or once revealed." },
+        { number: 27, name: "Letter", img: "cards/27-Letter.png", suit: "7♠", redSuit: false, polarity: "Neutral", symbol: "✉️", keywords: ["Document", "Message", "Email", "Notice", "Writing"], meaning: "Written communication—an email, contract, text, invoice, or official notice carrying important details.", timing: "Quick — within a few days." },
+        { number: 28, name: "Man", img: "cards/28-Man.png", suit: "A♥", redSuit: true, polarity: "Neutral", symbol: "👤", keywords: ["Querent", "Masculine", "Partner", "Action", "Figure"], meaning: "The significator for a male querent or a significant man in the reading. Cards nearby describe his state and focus.", timing: "Present person / current energy." },
+        { number: 29, name: "Woman", img: "cards/29-Woman.png", suit: "A♠", redSuit: false, polarity: "Neutral", symbol: "👤", keywords: ["Querent", "Feminine", "Partner", "Intuition", "Figure"], meaning: "The significator for a female querent or a significant woman in the reading. Cards nearby describe her state and focus.", timing: "Present person / current energy." },
+        { number: 30, name: "Lily", img: "cards/30-Lily.png", suit: "K♠", redSuit: false, polarity: "Positive", symbol: "⚜️", keywords: ["Peace", "Maturity", "Harmony", "Wisdom", "Patience"], meaning: "Serenity, ethics, lived wisdom, long-term contentment, and a calming influence over stressful situations.", timing: "Slow — winter or long-term." },
+        { number: 31, name: "Sun", img: "cards/31-Sun.png", suit: "A♦", redSuit: true, polarity: "Positive", symbol: "☀️", keywords: ["Success", "Vitality", "Clarity", "Triumph", "Energy"], meaning: "Radiant success, confidence, high energy, and joyful breakthrough. One of the strongest positive cards in the deck.", timing: "Summer, daytime, or very soon." },
+        { number: 32, name: "Moon", img: "cards/32-Moon.png", suit: "8♥", redSuit: true, polarity: "Positive", symbol: "🌙", keywords: ["Recognition", "Intuition", "Emotion", "Creativity", "Fame"], meaning: "Public recognition, creative flow, emotional depth, intuition, and honors earned through your gifts.", timing: "Within one lunar cycle (~1 month)." },
+        { number: 33, name: "Key", img: "cards/33-Key.png", suit: "8♦", redSuit: true, polarity: "Positive", symbol: "🔑", keywords: ["Solution", "Certainty", "Unlock", "Destiny", "Important"], meaning: "A decisive breakthrough, clear answer, or essential element that unlocks the situation ahead.", timing: "A pivotal moment — now or soon." },
+        { number: 34, name: "Fish", img: "cards/34-Fish.png", suit: "K♦", redSuit: true, polarity: "Positive", symbol: "🐟", keywords: ["Abundance", "Money", "Flow", "Business", "Freedom"], meaning: "Cash flow, commerce, generosity, independence, and expanding resources or opportunities.", timing: "Flowing — 4 days to 4 weeks." },
+        { number: 35, name: "Anchor", img: "cards/35-Anchor.png", suit: "9♠", redSuit: false, polarity: "Positive", symbol: "⚓", keywords: ["Stability", "Long-Term", "Work", "Perseverance", "Safe"], meaning: "Reliability, lasting security, steady career effort, and feeling firmly grounded in your progress.", timing: "Long-term — lasting stability." },
+        { number: 36, name: "Cross", img: "cards/36-Cross.png", suit: "6♣", redSuit: false, polarity: "Challenging", symbol: "✝️", keywords: ["Burden", "Duty", "Destiny", "Lesson", "Test"], meaning: "Heavy responsibility, a fated turning point, or an important life lesson asking for faith and resilience.", timing: "Heavy, karmic, or enduring phase." }
+      ];
+
+      /* ============================================================
+         2. CLASSIC LENORMAND SPREADS (DAILY = 2-CARD COMBO)
+         ============================================================ */
+      var SPREADS = {
+        daily: {
+          id: "daily",
+          name: "Daily Combo",
+          desc: "A classic 2-card Lenormand combination read together as Subject + Modifier.",
+          positions: [
+            { name: "Subject / Focus", desc: "The main theme, person, or event shaping today." },
+            { name: "Context / Modifier", desc: "How that theme unfolds, feels, or resolves today." }
+          ]
+        },
+        line3: {
+          id: "line3",
+          name: "Line of Three",
+          desc: "Read left-to-right as a flowing sentence or pair of energies.",
+          positions: [
+            { name: "1. Opening / Past", desc: "The starting energy or subject of the sentence." },
+            { name: "2. Core / Present", desc: "The central action or modifier linking the reading." },
+            { name: "3. Direction / Next", desc: "Where the momentum leads or how it resolves." }
+          ]
+        },
+        line5: {
+          id: "line5",
+          name: "Line of Five",
+          desc: "A crisp 5-card narrative for deeper context and clear outcomes.",
+          positions: [
+            { name: "1. Situation", desc: "The backdrop or starting point of your question." },
+            { name: "2. Influence", desc: "What is actively shaping or modifying the situation." },
+            { name: "3. Central Focus", desc: "The heart and pivot point of the entire reading." },
+            { name: "4. Outcome", desc: "The primary result or direction unfolding." },
+            { name: "5. Clarification", desc: "The final detail or nuance tying it all together." }
+          ]
+        },
+        box9: {
+          id: "box9",
+          name: "Box / Portrait (3×3)",
+          desc: "Classic 9-card square. Past/Present/Future columns, Mind/Reality/Foundation rows.",
+          positions: [
+            { name: "1. Past Mind", desc: "Past thoughts, hopes, or influences." },
+            { name: "2. Present Mind", desc: "Current thoughts and conscious focus." },
+            { name: "3. Future Mind", desc: "Upcoming plans, ideas, or outlook." },
+            { name: "4. Past Reality", desc: "Recent events leading up to now." },
+            { name: "5. Heart of Reading", desc: "The central theme anchoring the entire portrait." },
+            { name: "6. Future Reality", desc: "Where circumstances are actively heading." },
+            { name: "7. Past Foundation", desc: "Underlying roots from earlier on." },
+            { name: "8. Present Foundation", desc: "What currently grounds or drives the matter." },
+            { name: "9. Future Foundation", desc: "The lasting base or final takeaway." }
+          ]
+        },
+        decision: {
+          id: "decision",
+          name: "Decision Pair",
+          desc: "Compare two options side-by-side with a crisp 2-card pair each.",
+          positions: [
+            { name: "Option A — Energy", desc: "The immediate experience of choosing Option A." },
+            { name: "Option A — Result", desc: "Where Option A leads." },
+            { name: "Option B — Energy", desc: "The immediate experience of choosing Option B." },
+            { name: "Option B — Result", desc: "Where Option B leads." }
+          ]
+        },
+        tableau: {
+          id: "tableau",
+          name: "Grand Tableau (36)",
+          desc: "The complete 36-card Lenormand spread in the classic 8×4 + 4 layout.",
+          positions: (function () {
+            var arr = [];
+            for (var i = 1; i <= 36; i++) {
+              arr.push({ name: "House " + i, desc: "Position " + i + " in the Grand Tableau (" + LENORMAND_CARDS[i - 1].name + "'s house)." });
+            }
+            return arr;
+          })()
+        }
+      };
+
+      /* ============================================================
+         3. SAFE STORAGE & STATE
+         ============================================================ */
+      var STORAGE_KEYS = {
+        journal: "astral_lenormand_journal_v2",
+        notes: "astral_lenormand_notes_v2",
+        daily: "astral_lenormand_daily_combo_v2"
+      };
+
+      function safeReadJSON(key, fallback) {
+        try {
+          var raw = window.localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeWriteJSON(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      function getTodayKey() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function loadDailyReading() {
+        var parsed = safeReadJSON(STORAGE_KEYS.daily, null);
+        if (parsed && parsed.date === getTodayKey() && Array.isArray(parsed.cards) && parsed.cards.length === 2) {
+          return parsed;
+        }
+        return null;
+      }
+
+      var state = {
+        activeTab: "daily",
+        dailyReading: loadDailyReading(),
+        activeSpreadId: null,
+        deckOrder: [],
+        pickedCards: [],
+        pickedDeckIndices: {},
+        libraryQuery: "",
+        libraryFilter: "All",
+        pendingSaveReading: null,
+        expandedJournalId: null,
+        modalCard: { cardNum: null, posName: "", posDesc: "" }
+      };
+
+      function getCardByNumber(num) {
+        var n = Number(num);
+        for (var i = 0; i < LENORMAND_CARDS.length; i++) {
+          if (LENORMAND_CARDS[i].number === n) return LENORMAND_CARDS[i];
+        }
+        return LENORMAND_CARDS[0];
+      }
+
+      function shuffleArray(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2000);
+      }
+
+      /* ============================================================
+         4. CARD VISUALS (LOCAL cards/NN-Name.png + COSMIC CSS FALLBACK)
+         ============================================================ */
+      function getCardBackSVG(compact) {
+        var inner = compact
+          ? ""
+          : '<rect x="11" y="11" width="98" height="162" rx="4" fill="none" stroke="#d4af37" stroke-width="0.6" stroke-dasharray="3 2" opacity="0.55"/>';
+        return (
+          '<svg viewBox="0 0 120 184" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style="display:block;background:linear-gradient(145deg,#171b38,#0f1226,#1b1433);">' +
+          '<rect x="6" y="6" width="108" height="172" rx="6" fill="none" stroke="#d4af37" stroke-width="1.3" opacity="0.85"/>' +
+          inner +
+          '<circle cx="60" cy="92" r="28" fill="none" stroke="#d4af37" stroke-width="0.8" opacity="0.6"/>' +
+          '<path d="M60 60 L64 83 L86 92 L64 101 L60 124 L56 101 L34 92 L56 83 Z" fill="none" stroke="#e2c25f" stroke-width="1.1"/>' +
+          '<circle cx="60" cy="92" r="3.5" fill="#d4af37"/>' +
+          '<circle cx="26" cy="26" r="1.4" fill="#f3dc8a" opacity="0.7"/>' +
+          '<circle cx="94" cy="26" r="1.4" fill="#f3dc8a" opacity="0.7"/>' +
+          '<circle cx="26" cy="158" r="1.4" fill="#f3dc8a" opacity="0.7"/>' +
+          '<circle cx="94" cy="158" r="1.4" fill="#f3dc8a" opacity="0.7"/>' +
+          '</svg>'
+        );
+      }
+
+      function renderCardFaceFallbackHTML(card, compact) {
+        var polClass = card.polarity.toLowerCase();
+        return (
+          '<div class="card-face ' + (compact ? "compact" : "") + '">' +
+            '<div class="card-top-meta">' +
+              '<span>' + card.number + '</span>' +
+              '<span class="card-suit-inset ' + (card.redSuit ? "red" : "dark") + '">' + escapeHtml(card.suit) + '</span>' +
+            '</div>' +
+            '<div class="card-emblem-wrap" aria-hidden="true">' + card.symbol + '</div>' +
+            '<div class="card-bottom-meta">' +
+              '<div class="card-name">' + escapeHtml(card.name) + '</div>' +
+              '<span class="card-polarity-dot dot-' + polClass + '" title="' + escapeHtml(card.polarity) + '"></span>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderCardFaceHTML(card, compact, highlight) {
+        return (
+          '<div class="card-img-wrap ' + (compact ? "compact" : "") + (highlight ? " heart-highlight" : "") + '">' +
+            '<img src="' + card.img + '" alt="' + escapeHtml(card.name) + '" loading="lazy" decoding="async" class="card-img" onerror="this.style.display=\'none\';if(this.nextElementSibling){this.nextElementSibling.style.display=\'block\';}" />' +
+            '<div class="card-fallback">' + renderCardFaceFallbackHTML(card, compact) + '</div>' +
+          '</div>'
+        );
+      }
+
+      function buildComboSummary(c1, c2) {
+        var k1 = c1.keywords[0].toLowerCase();
+        var k1b = c1.keywords[1].toLowerCase();
+        var k2 = c2.keywords[0].toLowerCase();
+        var k2b = c2.keywords[1].toLowerCase();
+        return (
+          '<div class="combo-box stack-sm">' +
+            '<div class="eyebrow">Combination Reading</div>' +
+            '<div class="heading-md text-gold">' + escapeHtml(c1.name) + ' + ' + escapeHtml(c2.name) + '</div>' +
+            '<p style="font-size:13px;color:#e2e8f0;line-height:1.55;">' +
+              '<strong>' + escapeHtml(c1.name) + '</strong> brings <em>' + escapeHtml(k1) + ' / ' + escapeHtml(k1b) + '</em>, ' +
+              'shaped by <strong>' + escapeHtml(c2.name) + '</strong>\'s energy of <em>' + escapeHtml(k2) + ' / ' + escapeHtml(k2b) + '</em>.' +
+            '</p>' +
+            '<div class="text-muted" style="font-size:11px;">Read left-to-right: <strong>' + escapeHtml(c1.keywords[0]) + '</strong> modified by <strong>' + escapeHtml(c2.keywords[0]) + '</strong>.</div>' +
+          '</div>'
+        );
+      }
+
+      /* ============================================================
+         5. VIEW RENDERERS
+         ============================================================ */
+      function renderDailyView() {
+        var todayStr = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+        if (state.dailyReading && state.dailyReading.cards && state.dailyReading.cards.length === 2) {
+          var c1 = getCardByNumber(state.dailyReading.cards[0]);
+          var c2 = getCardByNumber(state.dailyReading.cards[1]);
+          var pair = [
+            { card: c1, pos: SPREADS.daily.positions[0] },
+            { card: c2, pos: SPREADS.daily.positions[1] }
+          ];
+
+          var cardsGrid = pair.map(function (item) {
+            return (
+              '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;">' +
+                '<button type="button" class="card-aspect" data-action="open-card" data-card-num="' + item.card.number + '" data-pos-name="' + escapeHtml(item.pos.name) + '" data-pos-desc="' + escapeHtml(item.pos.desc) + '">' +
+                  renderCardFaceHTML(item.card, false, false) +
+                '</button>' +
+                '<div class="text-center">' +
+                  '<div class="eyebrow" style="font-size:8px;letter-spacing:0.1em;">' + escapeHtml(item.pos.name) + '</div>' +
+                  '<div class="font-serif" style="font-size:12px;color:#e2e8f0;margin-top:2px;">' + item.card.number + '. ' + escapeHtml(item.card.name) + '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+
+          var detailsHtml = pair.map(function (item) {
+            var c = item.card;
+            var polClass = c.polarity.toLowerCase();
+            var chips = c.keywords.map(function (k) { return '<span class="chip">' + escapeHtml(k) + '</span>'; }).join("");
+            return (
+              '<div class="glass stack-sm" style="padding:14px;">' +
+                '<div class="row-between">' +
+                  '<div>' +
+                    '<div class="eyebrow" style="font-size:9px;">' + escapeHtml(item.pos.name) + '</div>' +
+                    '<div class="heading-md text-gold" style="margin-top:2px;">' + c.number + '. ' + escapeHtml(c.name) + ' <span style="font-family:var(--font-sans);font-size:11px;color:' + (c.redSuit ? "#fda4af" : "#94a3b8") + ';">' + escapeHtml(c.suit) + '</span></div>' +
+                  '</div>' +
+                  '<span class="badge ' + polClass + '">' + escapeHtml(c.polarity) + '</span>' +
+                '</div>' +
+                '<div class="row-wrap">' + chips + '</div>' +
+                '<p style="color:#e2e8f0;font-size:12.5px;line-height:1.5;">' + escapeHtml(c.meaning) + '</p>' +
+              '</div>'
+            );
+          }).join("");
+
+          return (
+            '<div class="stack-md fade-in">' +
+              '<div class="text-center">' +
+                '<div class="eyebrow">' + escapeHtml(todayStr) + '</div>' +
+                '<h2 class="heading-xl">Daily Combo</h2>' +
+              '</div>' +
+              '<div class="grid-2">' + cardsGrid + '</div>' +
+              buildComboSummary(c1, c2) +
+              '<div class="stack-sm">' + detailsHtml + '</div>' +
+              '<div class="row-between" style="gap:8px;padding-top:4px;">' +
+                '<button type="button" class="btn-outline flex-1" data-action="start-spread" data-spread-id="daily">Pick Fresh Pair</button>' +
+                '<button type="button" class="btn-gold flex-1" style="border-radius:12px;padding:10px 14px;" data-action="open-save-modal" data-spread-id="daily">Save Combo</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        return (
+          '<div class="stack-lg fade-in" style="padding:26px 0;text-align:center;">' +
+            '<div>' +
+              '<div class="eyebrow">' + escapeHtml(todayStr) + '</div>' +
+              '<h2 class="heading-xl">Draw Your Daily Combo</h2>' +
+              '<p class="text-muted" style="font-size:12px;max-width:300px;margin:8px auto 0;">Focus on your day and pick <strong>2 cards</strong> face-down to read as a Lenormand combination (Subject + Modifier).</p>' +
+            '</div>' +
+            '<div class="grid-2" style="max-width:250px;">' +
+              '<button type="button" class="card-aspect card-back" data-action="start-spread" data-spread-id="daily" aria-label="Shuffle and pick daily combo">' +
+                getCardBackSVG(false) +
+              '</button>' +
+              '<button type="button" class="card-aspect card-back" data-action="start-spread" data-spread-id="daily" aria-label="Shuffle and pick daily combo">' +
+                getCardBackSVG(false) +
+              '</button>' +
+            '</div>' +
+            '<div>' +
+              '<button type="button" class="btn-gold" data-action="start-spread" data-spread-id="daily">Shuffle &amp; Pick 2 Cards</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderSpreadsView() {
+        var order = ["daily", "line3", "line5", "box9", "decision", "tableau"];
+        var items = order.map(function (id) {
+          var sp = SPREADS[id];
+          var countLabel = sp.positions.length + " " + (sp.positions.length === 1 ? "card" : "cards");
+          return (
+            '<button type="button" class="glass spread-item" data-action="start-spread" data-spread-id="' + sp.id + '">' +
+              '<div style="min-width:0;">' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<span class="heading-md text-gold">' + escapeHtml(sp.name) + '</span>' +
+                  '<span class="badge neutral">' + countLabel + '</span>' +
+                '</div>' +
+                '<div class="text-muted" style="font-size:12px;margin-top:4px;">' + escapeHtml(sp.desc) + '</div>' +
+              '</div>' +
+              '<div class="chevron-circle" aria-hidden="true">›</div>' +
+            '</button>'
+          );
+        }).join("");
+
+        return (
+          '<div class="stack-md fade-in">' +
+            '<div>' +
+              '<h2 class="heading-xl" style="font-size:20px;">Lenormand Spreads</h2>' +
+              '<p class="text-muted" style="font-size:12px;margin-top:2px;">All cards are read upright in classic Lenormand tradition.</p>' +
+            '</div>' +
+            '<div class="stack-sm">' + items + '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderDeckPickerView(spread) {
+        var currentIndex = state.pickedCards.length;
+        if (currentIndex >= spread.positions.length) {
+          return renderCompletedSpreadView(spread, state.pickedCards);
+        }
+
+        var currentPos = spread.positions[currentIndex];
+        var dots = spread.positions.slice(0, 12).map(function (_, i) {
+          var cls = i < currentIndex ? "done" : (i === currentIndex ? "current" : "");
+          return '<span class="progress-dot ' + cls + '"></span>';
+        }).join("");
+
+        var deckButtons = state.deckOrder.map(function (_, idx) {
+          var picked = !!state.pickedDeckIndices[idx];
+          return (
+            '<button type="button" class="deck-card-btn ' + (picked ? "picked" : "") + '" data-action="pick-card" data-deck-idx="' + idx + '" aria-label="Pick card ' + (idx + 1) + '">' +
+              getCardBackSVG(true) +
+            '</button>'
+          );
+        }).join("");
+
+        var backTab = state.activeSpreadId === "daily" ? "daily" : "spreads";
+        return (
+          '<div class="stack-md fade-in">' +
+            '<div class="row-between">' +
+              '<button type="button" class="btn-ghost" data-action="nav" data-tab="' + backTab + '">‹ Back</button>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button type="button" class="btn-outline btn-sm" data-action="shuffle-deck">Shuffle</button>' +
+                '<button type="button" class="btn-gold btn-sm" data-action="quick-draw">Pick for Me</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="glass text-center" style="padding:16px;">' +
+              '<div class="eyebrow">' + escapeHtml(spread.name) + '</div>' +
+              '<h2 class="heading-xl" style="font-size:20px;">Select card ' + (currentIndex + 1) + ' of ' + spread.positions.length + '</h2>' +
+              '<div class="text-gold" style="font-size:13px;font-weight:600;margin-top:4px;">' + escapeHtml(currentPos.name) + '</div>' +
+              '<div class="text-muted" style="font-size:12px;margin-top:2px;">' + escapeHtml(currentPos.desc) + '</div>' +
+              (spread.positions.length <= 12 ? '<div class="progress-row">' + dots + '</div>' : '') +
+            '</div>' +
+            '<div class="text-center text-muted" style="font-size:11px;">Tap a card back below, or use <strong>Pick for Me</strong> to auto-fill</div>' +
+            '<div id="deck-grid" class="deck-grid">' + deckButtons + '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderCompletedSpreadView(spread, cardNums) {
+        var backTab = spread.id === "daily" ? "daily" : "spreads";
+        var layoutHtml = "";
+        var comboHtml = "";
+
+        if (spread.id === "daily" && cardNums.length === 2) {
+          comboHtml = buildComboSummary(getCardByNumber(cardNums[0]), getCardByNumber(cardNums[1]));
+        }
+
+        if (spread.id === "tableau") {
+          var top32 = cardNums.slice(0, 32).map(function (num, idx) {
+            var c = getCardByNumber(num);
+            var pos = spread.positions[idx];
+            return (
+              '<button type="button" class="card-aspect" data-action="open-card" data-card-num="' + c.number + '" data-pos-name="' + escapeHtml(pos.name) + '" data-pos-desc="' + escapeHtml(pos.desc) + '">' +
+                renderCardFaceHTML(c, true, false) +
+              '</button>'
+            );
+          }).join("");
+
+          var bottom4 = cardNums.slice(32, 36).map(function (num, idx) {
+            var c = getCardByNumber(num);
+            var pos = spread.positions[32 + idx];
+            return (
+              '<button type="button" class="card-aspect" data-action="open-card" data-card-num="' + c.number + '" data-pos-name="' + escapeHtml(pos.name) + '" data-pos-desc="' + escapeHtml(pos.desc) + '">' +
+                renderCardFaceHTML(c, true, false) +
+              '</button>'
+            );
+          }).join("");
+
+          layoutHtml =
+            '<div class="glass-silver" style="padding:12px;">' +
+              '<div class="tableau-scroll">' +
+                '<div class="tableau-grid">' + top32 + '</div>' +
+                '<div class="tableau-bottom-row">' + bottom4 + '</div>' +
+              '</div>' +
+              '<p class="text-center text-muted" style="font-size:10px;margin-top:8px;">Scroll horizontally to view all 8 columns • Classic 8×4 + 4 layout</p>' +
+            '</div>';
+        } else if (spread.id === "decision") {
+          function renderOpt(label, startIdx) {
+            var pair = [startIdx, startIdx + 1].map(function (idx) {
+              var c = getCardByNumber(cardNums[idx]);
+              var pos = spread.positions[idx];
+              return (
+                '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">' +
+                  '<button type="button" class="card-aspect" data-action="open-card" data-card-num="' + c.number + '" data-pos-name="' + escapeHtml(pos.name) + '" data-pos-desc="' + escapeHtml(pos.desc) + '">' +
+                    renderCardFaceHTML(c, true, false) +
+                  '</button>' +
+                  '<span style="font-size:9px;color:#cbd5e1;text-align:center;">' + escapeHtml(c.name) + '</span>' +
+                '</div>'
+              );
+            }).join("");
+            return (
+              '<div class="glass-silver" style="padding:10px;">' +
+                '<div class="eyebrow text-center" style="margin-bottom:8px;">' + label + '</div>' +
+                '<div class="decision-pair">' + pair + '</div>' +
+              '</div>'
+            );
+          }
+          layoutHtml = '<div class="decision-grid">' + renderOpt("Option A", 0) + renderOpt("Option B", 2) + '</div>';
+        } else if (spread.id === "box9") {
+          var boxCells = cardNums.map(function (num, idx) {
+            var c = getCardByNumber(num);
+            var pos = spread.positions[idx];
+            return (
+              '<button type="button" class="card-aspect" data-action="open-card" data-card-num="' + c.number + '" data-pos-name="' + escapeHtml(pos.name) + '" data-pos-desc="' + escapeHtml(pos.desc) + '">' +
+                renderCardFaceHTML(c, true, idx === 4) +
+              '</button>'
+            );
+          }).join("");
+          layoutHtml =
+            '<div class="glass-silver" style="padding:12px;">' +
+              '<div class="grid-9">' + boxCells + '</div>' +
+              '<p class="text-center text-muted" style="font-size:10px;margin-top:10px;">Center card (highlighted) is the heart of the reading</p>' +
+            '</div>';
+        } else {
+          var gClass = spread.id === "daily" ? "grid-2" : (spread.id === "line3" ? "grid-3" : "grid-5");
+          var isCompact = cardNums.length >= 3;
+          var cells = cardNums.map(function (num, idx) {
+            var c = getCardByNumber(num);
+            var pos = spread.positions[idx];
+            return (
+              '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;">' +
+                '<button type="button" class="card-aspect" data-action="open-card" data-card-num="' + c.number + '" data-pos-name="' + escapeHtml(pos.name) + '" data-pos-desc="' + escapeHtml(pos.desc) + '">' +
+                  renderCardFaceHTML(c, isCompact, false) +
+                '</button>' +
+                '<div class="text-center">' +
+                  '<div class="eyebrow" style="font-size:8px;letter-spacing:0.08em;">' + escapeHtml(pos.name.replace(/^\d+\.\s*/, "")) + '</div>' +
+                  '<div class="font-serif" style="font-size:10px;color:#e2e8f0;margin-top:1px;">' + escapeHtml(c.name) + '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+          layoutHtml = '<div class="' + gClass + '">' + cells + '</div>';
+        }
+
+        var summaryList = (spread.id === "tableau" ? [] : cardNums).map(function (num, i) {
+          var c = getCardByNumber(num);
+          var pos = spread.positions[i];
+          var polClass = c.polarity.toLowerCase();
+          return (
+            '<button type="button" class="glass-silver" style="width:100%;text-align:left;padding:12px;display:flex;gap:10px;align-items:flex-start;" data-action="open-card" data-card-num="' + c.number + '" data-pos-name="' + escapeHtml(pos.name) + '" data-pos-desc="' + escapeHtml(pos.desc) + '">' +
+              '<div style="width:28px;height:28px;border-radius:8px;background:#13162b;border:1px solid rgba(212,175,55,0.35);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">' + c.symbol + '</div>' +
+              '<div style="flex:1;min-width:0;">' +
+                '<div class="row-between">' +
+                  '<span class="eyebrow" style="font-size:9px;">' + escapeHtml(pos.name) + '</span>' +
+                  '<span class="badge ' + polClass + '">' + escapeHtml(c.polarity) + '</span>' +
+                '</div>' +
+                '<div class="heading-md" style="margin-top:2px;">' + c.number + '. ' + escapeHtml(c.name) + ' <span style="font-size:11px;font-family:var(--font-sans);color:' + (c.redSuit ? "#fda4af" : "#94a3b8") + ';">' + escapeHtml(c.suit) + '</span></div>' +
+                '<div style="font-size:12px;color:#cbd5e1;margin-top:3px;">' + escapeHtml(c.meaning) + '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join("");
+
+        return (
+          '<div class="stack-md fade-in">' +
+            '<div class="row-between">' +
+              '<button type="button" class="btn-ghost" data-action="nav" data-tab="' + backTab + '">‹ Done</button>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button type="button" class="btn-outline btn-sm" data-action="start-spread" data-spread-id="' + spread.id + '">Draw Again</button>' +
+                '<button type="button" class="btn-gold btn-sm" data-action="open-save-modal" data-spread-id="' + spread.id + '">Save Reading</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="text-center">' +
+              '<h2 class="heading-lg">' + escapeHtml(spread.name) + '</h2>' +
+              '<p class="text-muted" style="font-size:11px;margin-top:2px;">Tap any card for its full traditional meaning &amp; timing</p>' +
+            '</div>' +
+            layoutHtml +
+            comboHtml +
+            (summaryList ? '<div class="stack-sm">' + summaryList + '</div>' : '') +
+          '</div>'
+        );
+      }
+
+      function renderLibraryView() {
+        var filters = ["All", "Positive", "Neutral", "Challenging"];
+        var q = state.libraryQuery.trim().toLowerCase();
+        var notes = safeReadJSON(STORAGE_KEYS.notes, {});
+
+        var filtered = LENORMAND_CARDS.filter(function (c) {
+          var matchFilter = state.libraryFilter === "All" || c.polarity === state.libraryFilter;
+          var matchQuery = !q ||
+            c.name.toLowerCase().indexOf(q) !== -1 ||
+            String(c.number) === q ||
+            c.suit.toLowerCase().indexOf(q) !== -1 ||
+            c.keywords.some(function (k) { return k.toLowerCase().indexOf(q) !== -1; });
+          return matchFilter && matchQuery;
+        });
+
+        var filterHtml = filters.map(function (f) {
+          return '<button type="button" class="filter-chip ' + (state.libraryFilter === f ? "active" : "") + '" data-action="set-filter" data-filter="' + f + '">' + f + '</button>';
+        }).join("");
+
+        var listHtml = filtered.map(function (c) {
+          var polClass = c.polarity.toLowerCase();
+          return (
+            '<button type="button" class="glass-silver" style="width:100%;text-align:left;padding:10px 12px;display:flex;align-items:center;gap:12px;" data-action="open-card" data-card-num="' + c.number + '">' +
+              '<div class="lib-thumb-wrap">' +
+                '<img src="' + c.img + '" alt="' + escapeHtml(c.name) + '" loading="lazy" decoding="async" class="card-img" onerror="this.style.display=\'none\';if(this.nextElementSibling){this.nextElementSibling.style.display=\'flex\';}" />' +
+                '<div class="lib-thumb-fallback">' +
+                  '<span style="font-size:18px;line-height:1;">' + c.symbol + '</span>' +
+                  '<span style="font-size:8px;font-family:var(--font-serif);color:var(--gold-300);">' + c.number + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div style="flex:1;min-width:0;">' +
+                '<div class="row-between">' +
+                  '<span class="heading-md">' + c.number + '. ' + escapeHtml(c.name) + ' <span style="font-family:var(--font-sans);font-size:11px;color:' + (c.redSuit ? "#fda4af" : "#94a3b8") + ';">' + escapeHtml(c.suit) + '</span></span>' +
+                  '<span class="badge ' + polClass + '">' + escapeHtml(c.polarity) + '</span>' +
+                '</div>' +
+                '<div class="text-muted" style="font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(c.keywords.join(" • ")) + '</div>' +
+              '</div>' +
+              (notes[c.number] ? '<span class="note-dot" title="Has personal note"></span>' : '') +
+            '</button>'
+          );
+        }).join("");
+
+        return (
+          '<div class="stack-md fade-in">' +
+            '<input id="library-search" type="text" class="input-box" value="' + escapeHtml(state.libraryQuery) + '" placeholder="Search 36 cards by number, name, or keyword..." />' +
+            '<div class="filter-row">' + filterHtml + '</div>' +
+            '<div class="text-muted" style="font-size:11px;">' + filtered.length + ' card' + (filtered.length === 1 ? "" : "s") + '</div>' +
+            '<div class="stack-sm">' + listHtml + '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderJournalView() {
+        var entries = safeReadJSON(STORAGE_KEYS.journal, []);
+        if (!Array.isArray(entries) || entries.length === 0) {
+          return (
+            '<div class="fade-in text-center" style="padding:60px 16px;">' +
+              '<div style="width:52px;height:52px;border-radius:999px;border:1px solid rgba(212,175,55,0.35);background:var(--bg-800);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;color:var(--gold-400);">✦</div>' +
+              '<h2 class="heading-md" style="font-size:17px;">Your Journal is Empty</h2>' +
+              '<p class="text-muted" style="font-size:12px;max-width:260px;margin:6px auto 0;">Save readings from your Daily Combo or Spreads tab to track combinations and timing over time.</p>' +
+            '</div>'
+          );
+        }
+
+        var cardsHtml = entries.map(function (entry) {
+          var spread = SPREADS[entry.spreadId] || { name: "Reading", positions: [] };
+          var expanded = state.expandedJournalId === entry.id;
+          var badges = (entry.cards || []).slice(0, 6).map(function (num) {
+            var c = getCardByNumber(num);
+            return '<span class="badge ' + c.polarity.toLowerCase() + '">' + c.number + ' ' + escapeHtml(c.name) + '</span>';
+          }).join("") + ((entry.cards && entry.cards.length > 6) ? '<span class="badge neutral">+' + (entry.cards.length - 6) + ' more</span>' : '');
+
+          var detailHtml = "";
+          if (expanded) {
+            var rows = (entry.cards || []).map(function (num, i) {
+              var c = getCardByNumber(num);
+              var posName = (spread.positions[i] && spread.positions[i].name) || ("Card " + (i + 1));
+              return (
+                '<button type="button" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:rgba(11,13,23,0.5);font-size:12px;" data-action="open-card" data-card-num="' + c.number + '" data-pos-name="' + escapeHtml(posName) + '">' +
+                  '<span class="text-gold">' + escapeHtml(posName) + ': <strong class="font-serif" style="color:#fff;">' + c.symbol + ' ' + escapeHtml(c.name) + '</strong></span>' +
+                  '<span style="font-size:10px;color:#94a3b8;">' + escapeHtml(c.suit) + '</span>' +
+                '</button>'
+              );
+            }).join("");
+
+            detailHtml =
+              '<div class="stack-sm" style="padding:10px 14px 14px;border-top:1px solid rgba(148,163,184,0.16);">' +
+                rows +
+                '<textarea id="journal-note-' + escapeHtml(entry.id) + '" rows="3" class="input-box" style="resize:none;font-size:12px;" placeholder="Add reflection notes...">' + escapeHtml(entry.notes || "") + '</textarea>' +
+                '<div class="row-between">' +
+                  '<button type="button" data-action="delete-journal" data-entry-id="' + escapeHtml(entry.id) + '" style="font-size:12px;color:#fda4af;padding:6px 10px;">Delete</button>' +
+                  '<button type="button" class="btn-outline btn-sm" data-action="update-journal-note" data-entry-id="' + escapeHtml(entry.id) + '">Save Notes</button>' +
+                '</div>' +
+              '</div>';
+          }
+
+          return (
+            '<div class="glass" style="overflow:hidden;">' +
+              '<button type="button" style="width:100%;text-align:left;padding:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;" data-action="toggle-journal" data-entry-id="' + escapeHtml(entry.id) + '">' +
+                '<div style="flex:1;min-width:0;">' +
+                  '<div class="eyebrow" style="font-size:9px;">' + escapeHtml(spread.name) + ' • <span class="text-muted">' + escapeHtml(entry.dateStr) + '</span></div>' +
+                  '<div class="heading-md" style="margin-top:4px;">' + escapeHtml(entry.question || "Untitled Reading") + '</div>' +
+                  '<div class="row-wrap" style="margin-top:8px;">' + badges + '</div>' +
+                '</div>' +
+                '<span class="text-muted" style="font-size:14px;">' + (expanded ? "⌃" : "⌄") + '</span>' +
+              '</button>' +
+              detailHtml +
+            '</div>'
+          );
+        }).join("");
+
+        return (
+          '<div class="stack-md fade-in">' +
+            '<div class="row-between">' +
+              '<h2 class="heading-xl" style="font-size:20px;">Reading Log</h2>' +
+              '<span class="text-muted" style="font-size:12px;">' + entries.length + ' entr' + (entries.length === 1 ? "y" : "ies") + '</span>' +
+            '</div>' +
+            '<div class="stack-sm">' + cardsHtml + '</div>' +
+          '</div>'
+        );
+      }
+
+      /* ============================================================
+         6. CORE RENDER & HEADER SYNC
+         ============================================================ */
+      function updateHeaderAndNav() {
+        var subtitles = {
+          daily: "Daily Combo",
+          spreads: "Classic Layouts",
+          library: "36-Card Encyclopedia",
+          journal: "Reading Log"
+        };
+        var sub = document.getElementById("header-subtitle");
+        if (sub) {
+          sub.textContent = state.activeSpreadId && SPREADS[state.activeSpreadId]
+            ? SPREADS[state.activeSpreadId].name
+            : (subtitles[state.activeTab] || "");
+        }
+
+        var navBtns = document.querySelectorAll(".nav-btn");
+        for (var i = 0; i < navBtns.length; i++) {
+          var isAct = navBtns[i].getAttribute("data-tab") === state.activeTab;
+          navBtns[i].classList.toggle("active", isAct);
+        }
+      }
+
+      function renderApp() {
+        var container = document.getElementById("app-content");
+        if (!container) return;
+        try {
+          updateHeaderAndNav();
+          if (state.activeSpreadId && SPREADS[state.activeSpreadId]) {
+            container.innerHTML = renderDeckPickerView(SPREADS[state.activeSpreadId]);
+            return;
+          }
+          if (state.activeTab === "daily") container.innerHTML = renderDailyView();
+          else if (state.activeTab === "spreads") container.innerHTML = renderSpreadsView();
+          else if (state.activeTab === "library") container.innerHTML = renderLibraryView();
+          else if (state.activeTab === "journal") container.innerHTML = renderJournalView();
+        } catch (err) {
+          container.innerHTML = '<div class="error-box"><strong>Render Error:</strong> ' + escapeHtml(err && err.message ? err.message : String(err)) + '</div>';
+        }
+      }
+
+      /* ============================================================
+         7. MODALS
+         ============================================================ */
+      function renderCardModal() {
+        var body = document.getElementById("card-modal-body");
+        if (!body) return;
+        var card = getCardByNumber(state.modalCard.cardNum);
+        var polClass = card.polarity.toLowerCase();
+        var notes = safeReadJSON(STORAGE_KEYS.notes, {});
+        var personalNote = notes[card.number] || "";
+        var chips = card.keywords.map(function (k) {
+          return '<span class="chip">' + escapeHtml(k) + '</span>';
+        }).join("");
+
+        body.innerHTML =
+          '<div class="stack-md">' +
+            '<div class="row-between" style="align-items:flex-start;">' +
+              '<div>' +
+                (state.modalCard.posName ? '<div class="eyebrow">' + escapeHtml(state.modalCard.posName) + '</div>' : '') +
+                '<h3 class="heading-xl" style="font-size:21px;">' + card.number + '. ' + escapeHtml(card.name) + '</h3>' +
+                '<div class="text-muted" style="font-size:12px;">Playing Card: <strong style="color:' + (card.redSuit ? "#fda4af" : "#e2e8f0") + ';">' + escapeHtml(card.suit) + '</strong> • <span class="badge ' + polClass + '">' + escapeHtml(card.polarity) + '</span></div>' +
+              '</div>' +
+              '<button type="button" class="btn-ghost" data-action="close-card-modal" aria-label="Close">✕</button>' +
+            '</div>' +
+            (state.modalCard.posDesc ? '<div class="glass-silver" style="padding:10px 12px;font-size:12px;color:#f3dc8a;border-color:rgba(212,175,55,0.3);">' + escapeHtml(state.modalCard.posDesc) + '</div>' : '') +
+            '<div style="display:flex;align-items:center;gap:14px;">' +
+              '<div style="width:76px;flex-shrink:0;" class="card-aspect">' + renderCardFaceHTML(card, true, false) + '</div>' +
+              '<div class="row-wrap">' + chips + '</div>' +
+            '</div>' +
+            '<p style="color:#e2e8f0;font-size:13px;line-height:1.6;">' + escapeHtml(card.meaning) + '</p>' +
+            '<div class="glass-silver" style="padding:10px 12px;font-size:12px;color:#cbd5e1;">' +
+              '<strong style="color:var(--gold-300);">Timing Hint:</strong> ' + escapeHtml(card.timing) +
+            '</div>' +
+            '<div style="border-top:1px solid rgba(148,163,184,0.18);padding-top:12px;">' +
+              '<label style="display:block;font-size:11px;color:var(--gold-300);font-weight:600;margin-bottom:6px;">Your Personal Notes</label>' +
+              '<textarea id="modal-personal-note" rows="3" class="input-box" style="resize:none;font-size:12px;" placeholder="Add your own combinations, associations, or notes...">' + escapeHtml(personalNote) + '</textarea>' +
+              '<button type="button" class="btn-outline" style="width:100%;margin-top:8px;" data-action="save-card-note" data-card-num="' + card.number + '">Save Personal Note</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function openCardModal(cardNum, posName, posDesc) {
+        state.modalCard = {
+          cardNum: Number(cardNum),
+          posName: posName || "",
+          posDesc: posDesc || ""
+        };
+        renderCardModal();
+        var modal = document.getElementById("card-modal");
+        if (modal) modal.classList.add("open");
+      }
+
+      function closeModal(id) {
+        var modal = document.getElementById(id);
+        if (modal) modal.classList.remove("open");
+      }
+
+      /* ============================================================
+         8. STARFIELD BACKGROUND (SAFE)
+         ============================================================ */
+      function initStarfield() {
+        var canvas = document.getElementById("starfield");
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        var stars = [];
+
+        function resize() {
+          canvas.width = window.innerWidth || 390;
+          canvas.height = window.innerHeight || 844;
+          var count = Math.min(80, Math.max(30, Math.floor((canvas.width * canvas.height) / 14000)));
+          stars = [];
+          for (var i = 0; i < count; i++) {
+            stars.push({
+              x: Math.random() * canvas.width,
+              y: Math.random() * canvas.height,
+              r: Math.random() * 1.2 + 0.3,
+              a: Math.random() * 0.6 + 0.15,
+              speed: Math.random() * 0.004 + 0.001,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        function draw(t) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < stars.length; i++) {
+            var s = stars[i];
+            var alpha = s.a + Math.sin(t * s.speed + s.phase) * 0.2;
+            ctx.fillStyle = "rgba(243, 220, 138, " + Math.max(0.05, alpha).toFixed(2) + ")";
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(draw);
+          }
+        }
+
+        window.addEventListener("resize", resize);
+        resize();
+        draw(0);
+      }
+
+      /* ============================================================
+         9. EVENT DELEGATION & SAFE INITIALIZATION
+         ============================================================ */
+      function saveDailyIfNeeded() {
+        if (state.activeSpreadId === "daily" && state.pickedCards.length === 2) {
+          state.dailyReading = {
+            date: getTodayKey(),
+            cards: state.pickedCards.slice(0, 2)
+          };
+          safeWriteJSON(STORAGE_KEYS.daily, state.dailyReading);
+        }
+      }
+
+      function handleClick(e) {
+        var target = e.target.closest("[data-action]");
+        if (!target) return;
+        var action = target.getAttribute("data-action");
+
+        if (action === "close-modal-backdrop") {
+          if (e.target === target) closeModal(target.getAttribute("data-modal"));
+          return;
+        }
+
+        if (action === "nav") {
+          state.activeTab = target.getAttribute("data-tab") || "daily";
+          state.activeSpreadId = null;
+          renderApp();
+          window.scrollTo(0, 0);
+          return;
+        }
+
+        if (action === "start-spread") {
+          var spId = target.getAttribute("data-spread-id");
+          if (!SPREADS[spId]) return;
+          state.activeSpreadId = spId;
+          state.deckOrder = shuffleArray(LENORMAND_CARDS.map(function (c) { return c.number; }));
+          state.pickedCards = [];
+          state.pickedDeckIndices = {};
+          renderApp();
+          window.scrollTo(0, 0);
+          return;
+        }
+
+        if (action === "shuffle-deck") {
+          var grid = document.getElementById("deck-grid");
+          if (grid) {
+            grid.classList.remove("shuffling");
+            void grid.offsetWidth;
+            grid.classList.add("shuffling");
+          }
+          var remaining = [];
+          for (var i = 0; i < state.deckOrder.length; i++) {
+            if (!state.pickedDeckIndices[i]) remaining.push(state.deckOrder[i]);
+          }
+          remaining = shuffleArray(remaining);
+          var r = 0;
+          for (var j = 0; j < state.deckOrder.length; j++) {
+            if (!state.pickedDeckIndices[j]) state.deckOrder[j] = remaining[r++];
+          }
+          showToast("Deck shuffled");
+          return;
+        }
+
+        if (action === "quick-draw") {
+          var spread = SPREADS[state.activeSpreadId];
+          if (!spread) return;
+          var needed = spread.positions.length - state.pickedCards.length;
+          var avail = [];
+          for (var k = 0; k < state.deckOrder.length; k++) {
+            if (!state.pickedDeckIndices[k]) avail.push(k);
+          }
+          avail = shuffleArray(avail);
+          for (var m = 0; m < needed && m < avail.length; m++) {
+            var idx = avail[m];
+            state.pickedDeckIndices[idx] = true;
+            state.pickedCards.push(state.deckOrder[idx]);
+          }
+          saveDailyIfNeeded();
+          renderApp();
+          window.scrollTo(0, 0);
+          return;
+        }
+
+        if (action === "pick-card") {
+          var deckIdx = Number(target.getAttribute("data-deck-idx"));
+          var sp = SPREADS[state.activeSpreadId];
+          if (!sp || state.pickedDeckIndices[deckIdx]) return;
+          if (state.pickedCards.length >= sp.positions.length) return;
+
+          state.pickedDeckIndices[deckIdx] = true;
+          state.pickedCards.push(state.deckOrder[deckIdx]);
+          saveDailyIfNeeded();
+          renderApp();
+          return;
+        }
+
+        if (action === "open-card") {
+          openCardModal(
+            target.getAttribute("data-card-num"),
+            target.getAttribute("data-pos-name") || "",
+            target.getAttribute("data-pos-desc") || ""
+          );
+          return;
+        }
+
+        if (action === "close-card-modal") {
+          closeModal("card-modal");
+          return;
+        }
+
+        if (action === "save-card-note") {
+          var cnum = target.getAttribute("data-card-num");
+          var input = document.getElementById("modal-personal-note");
+          var notes = safeReadJSON(STORAGE_KEYS.notes, {});
+          if (input && input.value.trim()) notes[cnum] = input.value.trim();
+          else delete notes[cnum];
+          safeWriteJSON(STORAGE_KEYS.notes, notes);
+          showToast("Personal note saved");
+          if (state.activeTab === "library" && !state.activeSpreadId) renderApp();
+          return;
+        }
+
+        if (action === "open-save-modal") {
+          var sid = target.getAttribute("data-spread-id");
+          var cardsToSave = (sid === "daily" && state.activeSpreadId !== "daily" && state.dailyReading)
+            ? state.dailyReading.cards
+            : state.pickedCards;
+          if (!cardsToSave || !cardsToSave.length) return;
+          state.pendingSaveReading = { spreadId: sid, cards: cardsToSave.slice() };
+          var qEl = document.getElementById("save-question");
+          var nEl = document.getElementById("save-notes");
+          if (qEl) qEl.value = "";
+          if (nEl) nEl.value = "";
+          var sm = document.getElementById("save-modal");
+          if (sm) sm.classList.add("open");
+          return;
+        }
+
+        if (action === "close-save-modal") {
+          closeModal("save-modal");
+          return;
+        }
+
+        if (action === "confirm-save-reading") {
+          if (!state.pendingSaveReading) return;
+          var qInput = document.getElementById("save-question");
+          var nInput = document.getElementById("save-notes");
+          var spObj = SPREADS[state.pendingSaveReading.spreadId];
+          var entry = {
+            id: "l_" + Date.now(),
+            spreadId: state.pendingSaveReading.spreadId,
+            dateStr: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }),
+            question: (qInput && qInput.value.trim()) ? qInput.value.trim() : (spObj ? spObj.name : "Reading"),
+            notes: nInput ? nInput.value.trim() : "",
+            cards: state.pendingSaveReading.cards
+          };
+          var entries = safeReadJSON(STORAGE_KEYS.journal, []);
+          entries.unshift(entry);
+          safeWriteJSON(STORAGE_KEYS.journal, entries);
+          closeModal("save-modal");
+          showToast("Saved to Journal");
+          return;
+        }
+
+        if (action === "set-filter") {
+          state.libraryFilter = target.getAttribute("data-filter") || "All";
+          renderApp();
+          return;
+        }
+
+        if (action === "toggle-journal") {
+          var eid = target.getAttribute("data-entry-id");
+          state.expandedJournalId = state.expandedJournalId === eid ? null : eid;
+          renderApp();
+          return;
+        }
+
+        if (action === "update-journal-note") {
+          var uid = target.getAttribute("data-entry-id");
+          var ta = document.getElementById("journal-note-" + uid);
+          if (!ta) return;
+          var list = safeReadJSON(STORAGE_KEYS.journal, []).map(function (entry) {
+            return entry.id === uid ? Object.assign({}, entry, { notes: ta.value.trim() }) : entry;
+          });
+          safeWriteJSON(STORAGE_KEYS.journal, list);
+          showToast("Journal note updated");
+          return;
+        }
+
+        if (action === "delete-journal") {
+          var did = target.getAttribute("data-entry-id");
+          var filtered = safeReadJSON(STORAGE_KEYS.journal, []).filter(function (entry) {
+            return entry.id !== did;
+          });
+          safeWriteJSON(STORAGE_KEYS.journal, filtered);
+          state.expandedJournalId = null;
+          renderApp();
+          showToast("Entry deleted");
+        }
+      }
+
+      function handleInput(e) {
+        if (e.target && e.target.id === "library-search") {
+          state.libraryQuery = e.target.value;
+          var pos = e.target.selectionStart || state.libraryQuery.length;
+          renderApp();
+          var nextInput = document.getElementById("library-search");
+          if (nextInput) {
+            nextInput.focus();
+            try { nextInput.setSelectionRange(pos, pos); } catch (err) {}
+          }
+        }
+      }
+
+      function init() {
+        try {
+          document.addEventListener("click", handleClick);
+          document.addEventListener("input", handleInput);
+          initStarfield();
+          renderApp();
+        } catch (err) {
+          var container = document.getElementById("app-content");
+          if (container) {
+            container.innerHTML = '<div class="error-box"><strong>Startup Error:</strong> ' + escapeHtml(err && err.message ? err.message : String(err)) + '</div>';
+          }
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
